@@ -1,20 +1,70 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# Project context
+context: |
+  Projet: Assistant Dépenses
+  Description: Application permettant à un épicier de transformer 
+  le texte brut d'un reçu fournisseur en données structurées via IA.
+  
+  Tech stack:
+  - Framework: Laravel 13 (API)
+  - Auth: Laravel Breeze
+  - IA: laravel/ai + Groq (Structured Output obligatoire)
+  - Queue: Laravel Jobs (ExtraireDepensesDuRecu)
+  - Tests: Pest PHP (Fake IA, zéro appel réseau réel)
+  - Debug: Laravel Debugbar
+  - Base de données: MySQL
+  
+  Architecture:
+  - User hasMany Recu
+  - Recu hasMany Depense
+  - Enums PHP pour statuts et catégories
+  - Casts Eloquent obligatoires
+  - Eager Loading strict (zéro N+1)
+  - Form Requests obligatoires avant toute logique
+  
+  Conventions:
+  - snake_case pour les colonnes
+  - PK: id (BIGINT UNSIGNED AUTO_INCREMENT)
+  - FK: nom_modele_id
+  - Commits: conventional commits (feat/chore/fix)
+  - Branches: feature/nom-feature
+  
+  MLD:
+  - users: id, name, email, password, timestamps
+  - recus: id, user_id, titre, texte_brut, statut(enum), payload_brut(json), timestamps
+  - depenses: id, recu_id, libelle, quantite, prix_unitaire, categorie(enum), timestamps
+  
+  Contrat JSON Structured Output:
+  {
+    "articles": [
+      {
+        "libellé": "string",
+        "quantité": "integer",
+        "prix_unitaire": "number",
+        "catégorie": "enum: alimentaire | boissons | hygiène | entretien | autre"
+      }
+    ],
+    "total_estimé": "number",
+    "devise": "string (ex: MAD)"
+  }
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+# Per-artifact rules
+rules:
+  proposal:
+    - Toujours respecter l'architecture Laravel 13
+    - Inclure les relations Eloquent concernées
+    - Mentionner les Enums et Casts nécessaires
+    - Maximum 300 mots
+    
+  spec:
+    - Inclure les sections: Contexte / Objectif / Entrées / Sorties / Validation / Logique métier / Risques / Tests
+    - Toujours définir le contrat JSON si IA impliquée
+    - Mentionner le Form Request associé
+    - Mentionner le Job si traitement asynchrone
+    
+  tasks:
+    - Décomposer en tâches max 2 heures
+    - Toujours commencer par la migration
+    - Toujours finir par les tests Pest
+    - Une tâche = un fichier Laravel (migration/model/controller/job)
